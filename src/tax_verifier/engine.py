@@ -1,4 +1,4 @@
-"""Deterministic 128-bit Accounting, 2026 IRS 1099-NEC/MISC, Fraud & Merkle Engine.
+"""Exact Integer Accounting, 2026 IRS 1099-NEC/MISC, Fraud & Merkle Engine.
 
 Implements:
 1. Exact 128-bit integer micro-dollar arithmetic (10^-6 USD, ROUND_HALF_EVEN, zero float drift).
@@ -71,7 +71,7 @@ class InvoiceRecord:
     vendor_id: str
     vendor_name: str
     invoice_date: str  # YYYY-MM-DD
-    category: str      # "services" | "legal" | "royalties" | "goods"
+    category: str      # "services" | "legal" (fees) | "attorney_gross_proceeds" | "royalties" | "goods"
     entity_type: str   # "sole_prop" | "llc_partnership" | "c_corp" | "s_corp"
     state: str
     w9_on_file: bool
@@ -116,6 +116,8 @@ class AuditBatchReport:
     merkle_root: str
     human_approval_required: bool
     passed_clean: bool
+    state_rules_configured: bool
+    limitations: list[str]
 
 
 def build_merkle_tree(leaves_payloads: list[str]) -> tuple[str, list[list[dict[str, str]]]]:
@@ -211,7 +213,7 @@ def audit_invoice_batch(
     records: list[InvoiceRecord],
     *,
     split_cap_micro: int = DEFAULT_SPLIT_CAP_MICRO,
-    state_600_states: frozenset[str] = frozenset({"NY", "CA", "MA", "NJ", "PA", "VT"}),
+    state_600_states: frozenset[str] = frozenset(),
 ) -> AuditBatchReport:
     math_mismatches: list[str] = []
     exact_duplicates: list[str] = []
@@ -256,9 +258,11 @@ def audit_invoice_batch(
                 if msg not in split_alerts:
                     split_alerts.append(msg)
 
+        if len({(r.category, r.entity_type, r.state) for r in v_sorted}) != 1:
+            raise ValueError(f"Vendor {vid}: mixed category, entity or state requires separate human review")
         head = v_sorted[-1]
         cum_micro = sum(x.total_micro for x in v_sorted)
-        exempt_corp = head.entity_type in {"c_corp", "s_corp"} and head.category != "legal"
+        exempt_corp = head.entity_type in {"c_corp", "s_corp"} and head.category not in {"legal", "attorney_gross_proceeds"}
         w9_ok = is_valid_tin(head.tin_masked, head.w9_on_file)
 
         if head.category == "goods":
@@ -273,10 +277,14 @@ def audit_invoice_batch(
             fed_trig = cum_micro >= ROYALTIES_10_MICRO
             st_trig = fed_trig
             form = "1099-MISC (Box 2 Royalties)" if fed_trig else "BELOW_THRESHOLD"
-        elif head.category == "legal":
+        elif head.category == "attorney_gross_proceeds":
             fed_trig = cum_micro >= STATE_OR_LEGAL_600_MICRO
             st_trig = fed_trig
-            form = "1099-MISC / 1099-NEC (Legal $600 Rule)" if fed_trig else "BELOW_THRESHOLD"
+            form = "1099-MISC (Box 10 Attorney Gross Proceeds)" if fed_trig else "BELOW_THRESHOLD"
+        elif head.category == "legal":
+            fed_trig = cum_micro >= FED_2026_1099_NEC_MICRO
+            st_trig = (head.state in state_600_states) and (cum_micro >= STATE_OR_LEGAL_600_MICRO)
+            form = "1099-NEC (Box 1a Attorney Fees $2,000)" if fed_trig else "BELOW_2026_FEDERAL_THRESHOLD"
         else:
             fed_trig = cum_micro >= FED_2026_1099_NEC_MICRO
             st_trig = (head.state in state_600_states) and (cum_micro >= STATE_OR_LEGAL_600_MICRO)
@@ -327,6 +335,13 @@ def audit_invoice_batch(
         merkle_root=merkle_root,
         human_approval_required=True,
         passed_clean=not anomalies_present,
+        state_rules_configured=bool(state_600_states),
+        limitations=[
+            "State filing rules require independent review; an explicit state_600_states set is only a caller-supplied scenario.",
+            "Backup withholding is an exposure estimate; obligation and timing require payment-specific review.",
+            "CSV export is a review workpaper, not a validated IRS IRIS upload template.",
+            "TIN syntax checks do not verify IRS identity matching; Benford results are review signals, not proof of fraud.",
+        ],
     )
 
 

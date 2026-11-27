@@ -29,7 +29,7 @@ MCP_PROTOCOL_VERSION = "2025-11-25"
 TOOLS_SPEC: list[dict[str, Any]] = [
     {
         "name": "audit_invoice_ledger_2026",
-        "description": "Audit vendor invoices with exact 128-bit micro-dollar math, 2026 IRS $2,000 OBBBA vs $600 state/legal 1099 rules, 24% W-9 backup withholding, split-invoice detection, Benford MAD, and SHA-256 Merkle root.",
+        "description": "Review invoice math and 2026 federal scenarios: $2,000 service/attorney fees, $600 attorney gross proceeds. Includes withholding exposure estimates, anomaly flags and Merkle proofs. State rules need separate review.",
         "inputSchema": {
             "type": "object",
             "required": ["invoices"],
@@ -110,7 +110,7 @@ def make_handler(stripe_secret: str = "", polar_secret: str = "") -> type[BaseHT
                         "status": "ok",
                         "service": "accounting-tax-doc-verifier",
                         "mcp_protocol": MCP_PROTOCOL_VERSION,
-                        "tax_year_rules": "2026 Federal $2,000 OBBBA + $600 State/Legal + IRS IRIS CSV",
+                        "tax_year_rules": "2026 federal scenarios: $2,000 services/attorney fees; $600 attorney gross proceeds. CSV is a review workpaper.",
                         "endpoints": ["/health", "/v1/audit", "/mcp", "/webhooks/stripe", "/webhooks/polar"],
                     },
                 )

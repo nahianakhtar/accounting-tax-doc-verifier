@@ -84,21 +84,21 @@ def _sample_invoices() -> list[dict[str, Any]]:
 
 def test_2026_obbba_dual_thresholds_backup_wh_and_merkle() -> None:
     recs = [parse_invoice_row(r) for r in _sample_invoices()]
-    report = audit_invoice_batch(recs)
+    report = audit_invoice_batch(recs, state_600_states=frozenset({"NY"}))
     by_vid = {v.vendor_id: v for v in report.vendors}
 
     # V-APEX: $2,150 >= $2,000 Federal 2026 OBBBA 1099-NEC threshold; valid W-9 -> $0 backup WH
     assert by_vid["V-APEX"].fed_2026_1099_triggered is True
     assert by_vid["V-APEX"].backup_withholding_micro == 0
 
-    # V-STATE600: $1,200 is < $2,000 Federal OBBBA, but >= $600 NY state rule, AND missing W-9 -> 24% ($288.00) WH!
+    # Caller-supplied NY $600 scenario; missing W-9 exposure estimate is $288.00.
     assert by_vid["V-STATE600"].fed_2026_1099_triggered is False
     assert by_vid["V-STATE600"].state_or_legal_600_triggered is True
     assert by_vid["V-STATE600"].backup_withholding_usd == "$288.00"
 
-    # V-LAW: C-Corp is NOT exempt for legal services >= $600!
-    assert by_vid["V-LAW"].fed_2026_1099_triggered is True
-    assert "Legal $600" in by_vid["V-LAW"].form_type
+    # $750 attorney service fees fall below the 2026 $2,000 federal threshold.
+    assert by_vid["V-LAW"].fed_2026_1099_triggered is False
+    assert "BELOW" in by_vid["V-LAW"].form_type
 
     # Merkle inclusion proof succeeds, then rejects 1-cent tamper
     leaves = [r.canonical_leaf_json() for r in recs]
@@ -108,7 +108,7 @@ def test_2026_obbba_dual_thresholds_backup_wh_and_merkle() -> None:
     assert verify_merkle_proof(leaves[1].replace("900000000", "900000001"), proofs[1], root) is False
 
     csv_out = export_iris_1099_csv(report)
-    assert "V-APEX" in csv_out and "V-STATE600" in csv_out and "V-LAW" in csv_out
+    assert "V-APEX" in csv_out and "V-STATE600" in csv_out and "V-LAW" not in csv_out
 
 
 def test_duplicate_math_drift_and_split_structuring() -> None:

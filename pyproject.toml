@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "accounting-tax-doc-verifier"
 version = "1.0.0"
-description = "Zero-dependency Python 3.12 accounting & 2026 IRS 1099-NEC/MISC ($2,000 OBBBA / $600 state) verification pipeline, 128-bit micro-dollar reconciler, Benford & split-invoice detector, SHA-256 Merkle proof engine, and MCP 2025-11-25 server."
+description = "Zero-dependency Python 3.12 accounting & 2026 IRS 1099-NEC/MISC ($2,000 OBBBA / $600 attorney gross proceeds) verification pipeline, exact integer micro-dollar reconciler, Benford & split-invoice detector, SHA-256 Merkle proof engine, and MCP 2025-11-25 server."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12"
