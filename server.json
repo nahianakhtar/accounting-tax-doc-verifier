@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-11-25/server.schema.json",
+  "name": "io.github.nahianakhtar/accounting-tax-doc-verifier",
+  "description": "Zero-dependency Python 3.12 accounting & 2026 IRS 1099-NEC/MISC ($2,000 OBBBA / $600 state) verifier, 128-bit ledger math, Benford MAD, and SHA-256 Merkle proofs.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/nahianakhtar/accounting-tax-doc-verifier",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:8094/mcp"
+    }
+  ]
+}

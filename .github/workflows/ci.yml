@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install lint and test tools
+        run: python -m pip install --upgrade pip ruff mypy pytest
+      - name: Lint with ruff
+        run: ruff check .
+      - name: Typecheck with mypy --strict
+        run: mypy --strict src
+      - name: Run unit and protocol suite
+        run: PYTHONPATH=src pytest -q

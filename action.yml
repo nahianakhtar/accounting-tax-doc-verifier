@@ -1,0 +1,13 @@
+name: "2026 Accounting & IRS 1099-NEC Ledger Verifier"
+description: "Audit CSV vendor invoices with 128-bit micro-dollar math, 2026 IRS $2,000 OBBBA / $600 state rules, split-invoice detection, and SHA-256 Merkle roots."
+author: "Nahian Akhtar"
+inputs:
+  csv_path:
+    description: "Path to the vendor invoice CSV file to verify"
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - name: Run Tax & Ledger Audit
+      shell: bash
+      run: PYTHONPATH="${{ github.action_path }}/src" python3 -m tax_verifier.server --audit-csv "${{ inputs.csv_path }}"
