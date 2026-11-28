@@ -8,14 +8,14 @@ The local engine distinguishes these federal payment categories:
 | --- | --- | --- |
 | services | $2,000 | 1099-NEC |
 | legal (attorney service fees) | $2,000 | 1099-NEC, box 1a |
-| attorney_gross_proceeds | $600 | 1099-MISC, box 10 |
+| `attorney_gross_proceeds` | $600 | 1099-MISC, box 10 |
 | royalties | $10 | 1099-MISC, box 2 |
 
 Attorney service fees and attorney gross proceeds retain the exception to the corporate exemption. The two payment types must be identified separately. Vendors with mixed payment categories, entity types or states are refused for human review rather than classified using the final invoice.
 
 Source checked November 27, 2026: [IRS instructions for Forms 1099-MISC and 1099-NEC](https://www.irs.gov/instructions/i1099mec), Payments to attorneys.
 
-State reporting is not evaluated by default. The Python state_600_states option models an explicitly supplied $600 state scenario; it does not establish any state's current filing law. Confirm state, payment type, tax year and filing conditions independently.
+State reporting is not evaluated by default. The Python `state_600_states` option models an explicitly supplied $600 state scenario; it does not establish any state's current filing law. Confirm state, payment type, tax year and filing conditions independently.
 
 Money uses Python integers scaled to millionths of a dollar with decimal input rounding. The model is arbitrary precision, not a fixed 128-bit ledger. Missing-W-9 withholding output is an exposure estimate, not a determination of withholding timing or legal liability. TIN formatting checks do not establish IRS identity matching. Benford and split-invoice flags are signals for review, not findings of fraud. CSV output is a workpaper, not a certified IRIS upload file. Human approval is always required.
 
