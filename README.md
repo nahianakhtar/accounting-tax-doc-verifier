@@ -1,5 +1,7 @@
 # Accounting workpaper verifier
 
+**Author:** **NAHIAN AKHTAR** · Senior AI Systems & QA Automation Engineer (New York, NY) · [nahianakhtar.github.io](https://nahianakhtar.github.io/)
+
 Python 3.12 invoice reconciliation, 2026 federal reporting scenarios, anomaly review and SHA-256 Merkle proofs. Runtime dependencies: zero. License: MIT.
 
 The local engine distinguishes these federal payment categories:
